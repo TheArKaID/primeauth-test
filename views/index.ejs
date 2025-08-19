@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+        .hero-section {
+            padding: 100px 0;
+            text-align: center;
+            color: white;
+        }
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .hero-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+        .feature-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 1rem 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        .feature-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-healthy { background-color: #28a745; }
+        .status-unhealthy { background-color: #dc3545; }
+        .status-loading { background-color: #ffc107; animation: pulse 1.5s infinite; }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .footer {
+            background: rgba(0, 0, 0, 0.1);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 4rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="fas fa-shield-alt me-2"></i>PrimeAuth Demo
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <% if (user) { %>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">Dashboard</a>
+                    </li>
+                    <% } %>
+                </ul>
+                <ul class="navbar-nav">
+                    <% if (user) { %>
+                    <li class="nav-item">
+                        <form action="/logout" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-sign-out-alt me-1"></i>Logout
+                            </button>
+                        </form>
+                    </li>
+                    <% } else { %>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/login">Login</a>
+                    </li>
+                    <% } %>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section" style="margin-top: 76px;">
+        <div class="container">
+            <h1 class="hero-title">
+                <i class="fas fa-shield-alt me-3"></i>PrimeAuth
+            </h1>
+            <p class="hero-subtitle">
+                Modern Authentication & Authorization Platform Demo
+            </p>
+            <p class="lead mb-4">
+                Experience OAuth2, OIDC, and enterprise-grade identity management
+            </p>
+            <% if (!user) { %>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="/login" class="btn btn-primary btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Direct Login
+                </a>
+                <a href="/auth/oauth2" class="btn btn-light btn-lg">
+                    <i class="fab fa-openid me-2"></i>OAuth2/OIDC
+                </a>
+            </div>
+            <% } else { %>
+            <div class="d-flex justify-content-center">
+                <a href="/dashboard" class="btn btn-primary btn-lg">
+                    <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                </a>
+            </div>
+            <% } %>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="container my-5">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="feature-card text-center">
+                    <div class="feature-icon">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <h4>OAuth2 & OIDC</h4>
+                    <p>Full OAuth2 and OpenID Connect implementation with authorization code flow, refresh tokens, and user info endpoints.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card text-center">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h4>User Management</h4>
+                    <p>Complete user lifecycle management with registration, profile updates, and multi-realm support.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card text-center">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h4>RBAC System</h4>
+                    <p>Role-based access control with fine-grained permissions and realm-specific authorization.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Service Status Section -->
+    <section class="container my-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="feature-card">
+                    <h4 class="mb-4">
+                        <i class="fas fa-heartbeat me-2"></i>Service Health Status
+                    </h4>
+                    <div id="service-status" class="row">
+                        <div class="col-12 text-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Checking service status...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- API Documentation Section -->
+    <section class="container my-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="feature-card">
+                    <h4 class="mb-4">
+                        <i class="fas fa-code me-2"></i>API Endpoints
+                    </h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-unlock-alt me-2 text-primary"></i>Authentication</h6>
+                            <ul class="list-unstyled ms-3">
+                                <li><code>POST /api/v1/auth/login</code> - Direct login</li>
+                                <li><code>POST /api/v1/auth/refresh</code> - Refresh token</li>
+                                <li><code>POST /api/v1/auth/validate</code> - Validate token</li>
+                                <li><code>POST /api/v1/auth/logout</code> - Logout</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fab fa-openid me-2 text-primary"></i>OIDC Discovery</h6>
+                            <ul class="list-unstyled ms-3">
+                                <li><code>GET /.well-known/openid_configuration</code></li>
+                                <li><code>GET /protocol/openid-connect/auth</code></li>
+                                <li><code>POST /protocol/openid-connect/token</code></li>
+                                <li><code>GET /protocol/openid-connect/userinfo</code></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 PrimeAuth Demo. Built with Node.js and Express.</p>
+            <p class="small">
+                <a href="https://github.com/primeauth" class="text-white-50 me-3">
+                    <i class="fab fa-github me-1"></i>GitHub
+                </a>
+                <a href="#" class="text-white-50">
+                    <i class="fas fa-book me-1"></i>Documentation
+                </a>
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Load service health status
+        async function loadServiceStatus() {
+            try {
+                const response = await fetch('/api/health');
+                const data = await response.json();
+                
+                const statusContainer = document.getElementById('service-status');
+                
+                if (data.services) {
+                    statusContainer.innerHTML = data.services.map(service => `
+                        <div class="col-md-3 mb-3">
+                            <div class="d-flex align-items-center">
+                                <span class="status-indicator status-${service.status}"></span>
+                                <div>
+                                    <strong>${service.name}</strong><br>
+                                    <small class="text-muted">${service.status}</small>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    statusContainer.innerHTML = `
+                        <div class="col-12 text-center">
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Unable to check service status
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('service-status').innerHTML = `
+                    <div class="col-12 text-center">
+                        <div class="alert alert-danger">
+                            <i class="fas fa-times-circle me-2"></i>
+                            Error checking service status: ${error.message}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Load status when page loads
+        document.addEventListener('DOMContentLoaded', loadServiceStatus);
+    </script>
+</body>
+</html>

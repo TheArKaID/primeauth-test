@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+        .dashboard-content {
+            padding: 100px 0 2rem;
+        }
+        .stats-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+        .stats-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        .card-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            border: none;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 10px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        .table {
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .badge {
+            font-size: 0.8rem;
+        }
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+        .error {
+            color: #dc3545;
+        }
+        pre {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="fas fa-shield-alt me-2"></i>PrimeAuth Demo
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/dashboard">Dashboard</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i>Account
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><button class="dropdown-item" onclick="refreshToken()">
+                                <i class="fas fa-sync me-2"></i>Refresh Token
+                            </button></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="/logout" method="POST" class="d-inline w-100">
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <main class="dashboard-content">
+        <div class="container">
+            <!-- Welcome Section -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-2 text-center">
+                                    <div class="user-avatar">
+                                        <% if (userInfo && userInfo.name) { %>
+                                            <%= userInfo.name.charAt(0).toUpperCase() %>
+                                        <% } else { %>
+                                            <i class="fas fa-user"></i>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                <div class="col-md-10">
+                                    <h2 class="mb-1">
+                                        Welcome back<% if (userInfo && userInfo.name) { %>, <%= userInfo.name %><% } %>!
+                                    </h2>
+                                    <p class="text-muted mb-0">
+                                        <i class="fas fa-clock me-1"></i>
+                                        Last login: <span id="login-time"></span>
+                                    </p>
+                                    <% if (typeof error !== 'undefined' && error) { %>
+                                    <div class="alert alert-warning mt-3 mb-0">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>
+                                        <%= error %>
+                                    </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <div class="stats-icon text-primary">
+                            <i class="fas fa-key"></i>
+                        </div>
+                        <h5>Access Token</h5>
+                        <p class="text-muted mb-0">
+                            <span class="badge bg-success">Active</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <div class="stats-icon text-info">
+                            <i class="fas fa-sync"></i>
+                        </div>
+                        <h5>Refresh Token</h5>
+                        <p class="text-muted mb-0">
+                            <span class="badge bg-info">Available</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <div class="stats-icon text-warning">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h5>Session</h5>
+                        <p class="text-muted mb-0">
+                            <span class="badge bg-warning" id="session-status">Active</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <div class="stats-icon text-success">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h5>Security</h5>
+                        <p class="text-muted mb-0">
+                            <span class="badge bg-success">Protected</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs for different sections -->
+            <div class="row">
+                <div class="col-12">
+                    <ul class="nav nav-tabs mb-3" id="dashboardTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="user-info-tab" data-bs-toggle="tab" data-bs-target="#user-info" type="button" role="tab">
+                                <i class="fas fa-user me-2"></i>User Info
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="api-explorer-tab" data-bs-toggle="tab" data-bs-target="#api-explorer" type="button" role="tab">
+                                <i class="fas fa-code me-2"></i>API Explorer
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="token-info-tab" data-bs-toggle="tab" data-bs-target="#token-info" type="button" role="tab">
+                                <i class="fas fa-key me-2"></i>Token Info
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="oidc-config-tab" data-bs-toggle="tab" data-bs-target="#oidc-config" type="button" role="tab">
+                                <i class="fab fa-openid me-2"></i>OIDC Config
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="dashboardTabsContent">
+                        <!-- User Info Tab -->
+                        <div class="tab-pane fade show active" id="user-info" role="tabpanel">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fas fa-user me-2"></i>User Information
+                                </div>
+                                <div class="card-body">
+                                    <div id="user-info-content">
+                                        <% if (userInfo) { %>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <table class="table table-borderless">
+                                                    <tbody>
+                                                        <% if (userInfo.sub) { %>
+                                                        <tr>
+                                                            <td><strong>Subject (ID):</strong></td>
+                                                            <td><code><%= userInfo.sub %></code></td>
+                                                        </tr>
+                                                        <% } %>
+                                                        <% if (userInfo.name) { %>
+                                                        <tr>
+                                                            <td><strong>Name:</strong></td>
+                                                            <td><%= userInfo.name %></td>
+                                                        </tr>
+                                                        <% } %>
+                                                        <% if (userInfo.email) { %>
+                                                        <tr>
+                                                            <td><strong>Email:</strong></td>
+                                                            <td><%= userInfo.email %></td>
+                                                        </tr>
+                                                        <% } %>
+                                                        <% if (userInfo.preferred_username) { %>
+                                                        <tr>
+                                                            <td><strong>Username:</strong></td>
+                                                            <td><%= userInfo.preferred_username %></td>
+                                                        </tr>
+                                                        <% } %>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <table class="table table-borderless">
+                                                    <tbody>
+                                                        <% if (userInfo.email_verified !== undefined) { %>
+                                                        <tr>
+                                                            <td><strong>Email Verified:</strong></td>
+                                                            <td>
+                                                                <% if (userInfo.email_verified) { %>
+                                                                    <span class="badge bg-success">Yes</span>
+                                                                <% } else { %>
+                                                                    <span class="badge bg-warning">No</span>
+                                                                <% } %>
+                                                            </td>
+                                                        </tr>
+                                                        <% } %>
+                                                        <% if (userInfo.iss) { %>
+                                                        <tr>
+                                                            <td><strong>Issuer:</strong></td>
+                                                            <td><code><%= userInfo.iss %></code></td>
+                                                        </tr>
+                                                        <% } %>
+                                                        <% if (userInfo.aud) { %>
+                                                        <tr>
+                                                            <td><strong>Audience:</strong></td>
+                                                            <td><code><%= userInfo.aud %></code></td>
+                                                        </tr>
+                                                        <% } %>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <% } else { %>
+                                        <div class="loading">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                            <p class="mt-2">Loading user information...</p>
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- API Explorer Tab -->
+                        <div class="tab-pane fade" id="api-explorer" role="tabpanel">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fas fa-code me-2"></i>API Explorer
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Quick Actions</h6>
+                                            <div class="d-grid gap-2">
+                                                <button class="btn btn-primary" onclick="loadUsers()">
+                                                    <i class="fas fa-users me-2"></i>Load Users
+                                                </button>
+                                                <button class="btn btn-primary" onclick="loadRealms()">
+                                                    <i class="fas fa-globe me-2"></i>Load Realms
+                                                </button>
+                                                <button class="btn btn-primary" onclick="loadRoles()">
+                                                    <i class="fas fa-user-tag me-2"></i>Load Roles
+                                                </button>
+                                                <button class="btn btn-primary" onclick="loadPermissions()">
+                                                    <i class="fas fa-key me-2"></i>Load Permissions
+                                                </button>
+                                                <button class="btn btn-outline-primary" onclick="validateCurrentToken()">
+                                                    <i class="fas fa-check-circle me-2"></i>Validate Token
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>API Response</h6>
+                                            <div id="api-response" style="height: 300px; overflow-y: auto; background: #f8f9fa; border-radius: 10px; padding: 1rem;">
+                                                <p class="text-muted">Select an action to see the API response here.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Token Info Tab -->
+                        <div class="tab-pane fade" id="token-info" role="tabpanel">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fas fa-key me-2"></i>Token Information
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Access Token</h6>
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Token (first 50 chars):</label>
+                                                <code class="d-block p-2 bg-light rounded">
+                                                    <%= user.accessToken.substring(0, 50) %>...
+                                                </code>
+                                            </div>
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Token Type:</label>
+                                                <span class="badge bg-primary ms-2"><%= user.tokenType || 'Bearer' %></span>
+                                            </div>
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Expires In:</label>
+                                                <span class="ms-2"><%= user.expiresIn %> seconds</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Refresh Token</h6>
+                                            <% if (user.refreshToken) { %>
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Refresh Token (first 50 chars):</label>
+                                                <code class="d-block p-2 bg-light rounded">
+                                                    <%= user.refreshToken.substring(0, 50) %>...
+                                                </code>
+                                            </div>
+                                            <% } %>
+                                            <% if (user.idToken) { %>
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">ID Token (first 50 chars):</label>
+                                                <code class="d-block p-2 bg-light rounded">
+                                                    <%= user.idToken.substring(0, 50) %>...
+                                                </code>
+                                            </div>
+                                            <% } %>
+                                            <button class="btn btn-outline-primary" onclick="refreshToken()">
+                                                <i class="fas fa-sync me-2"></i>Refresh Token
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- OIDC Config Tab -->
+                        <div class="tab-pane fade" id="oidc-config" role="tabpanel">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fab fa-openid me-2"></i>OpenID Connect Configuration
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <button class="btn btn-primary mb-3" onclick="loadOIDCConfig()">
+                                                <i class="fas fa-download me-2"></i>Load OIDC Discovery
+                                            </button>
+                                            <button class="btn btn-outline-primary mb-3 ms-2" onclick="loadJWKS()">
+                                                <i class="fas fa-key me-2"></i>Load JWKS
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="oidc-config-content">
+                                        <p class="text-muted">Click "Load OIDC Discovery" to view the OpenID Connect configuration.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Format login time
+        const loginTime = <%= user.loginTime || 'null' %>;
+        if (loginTime) {
+            document.getElementById('login-time').textContent = new Date(loginTime).toLocaleString();
+        }
+
+        // Update session status based on token expiry
+        const expiresIn = <%= user.expiresIn || 0 %>;
+        const loginTimeMs = <%= user.loginTime || 0 %>;
+        const expiryTime = loginTimeMs + (expiresIn * 1000);
+        const now = Date.now();
+        
+        if (now > expiryTime) {
+            document.getElementById('session-status').textContent = 'Expired';
+            document.getElementById('session-status').className = 'badge bg-danger';
+        } else {
+            const timeLeft = Math.floor((expiryTime - now) / 1000 / 60);
+            document.getElementById('session-status').textContent = `${timeLeft}m left`;
+        }
+
+        // API helper functions
+        async function makeAPICall(endpoint, method = 'GET') {
+            try {
+                const response = await fetch(endpoint, { method });
+                const data = await response.json();
+                return { success: response.ok, data, status: response.status };
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        }
+
+        function displayAPIResponse(result) {
+            const container = document.getElementById('api-response');
+            container.innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+        }
+
+        async function loadUsers() {
+            const result = await makeAPICall('/api/users');
+            displayAPIResponse(result);
+        }
+
+        async function loadRealms() {
+            const result = await makeAPICall('/api/realms');
+            displayAPIResponse(result);
+        }
+
+        async function loadRoles() {
+            const result = await makeAPICall('/api/roles');
+            displayAPIResponse(result);
+        }
+
+        async function loadPermissions() {
+            const result = await makeAPICall('/api/permissions');
+            displayAPIResponse(result);
+        }
+
+        async function validateCurrentToken() {
+            const result = await makeAPICall('/api/validate-token', 'POST');
+            displayAPIResponse(result);
+        }
+
+        async function refreshToken() {
+            try {
+                const response = await fetch('/api/refresh-token', { method: 'POST' });
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('Token refreshed successfully!');
+                    location.reload();
+                } else {
+                    alert('Token refresh failed: ' + result.error);
+                }
+            } catch (error) {
+                alert('Token refresh failed: ' + error.message);
+            }
+        }
+
+        async function loadOIDCConfig() {
+            const result = await makeAPICall('/api/oidc-config');
+            document.getElementById('oidc-config-content').innerHTML = 
+                `<pre>${JSON.stringify(result.data, null, 2)}</pre>`;
+        }
+
+        async function loadJWKS() {
+            const result = await makeAPICall('/api/jwks');
+            document.getElementById('oidc-config-content').innerHTML = 
+                `<pre>${JSON.stringify(result.data, null, 2)}</pre>`;
+        }
+    </script>
+</body>
+</html>
